@@ -100,8 +100,8 @@ export const Content: FC<{ immersive?: boolean }> = ({ immersive = false }) => {
       const metaObject: Record<string, string> = {};
 
       variables.forEach((value: string) => {
-        const keyValue = value.split("|");
-        metaObject[keyValue[0]] = keyValue[1];
+        const [key, ...rest] = value.split("|");
+        metaObject[key] = rest.join("|"); // titles may contain "|"
       });
 
       dispatch({ type: AppActions.SetMetaData, value: metaObject });
