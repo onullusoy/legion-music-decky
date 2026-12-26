@@ -72,7 +72,7 @@ The installer backs up the existing plugin, preserves settings and restarts Deck
 
 ## 🧪 Validation
 
-Sixteen backend checks cover compatibility, playback, lyric matching requests, caching and the saved toggle. TypeScript validation and the frontend build pass. The user confirmed basic playback works in 1.1.8; the 1.1.13 lyrics panel and controller navigation still require on-device verification. See [TODO.md](TODO.md).
+Seventeen backend checks cover compatibility, playback, lyric matching requests, caching and the saved toggle. TypeScript validation and the frontend build pass. The user confirmed basic playback works in 1.1.8; the 1.1.13 lyrics panel and controller navigation still require on-device verification. See [TODO.md](TODO.md).
 
 ## 💬 Device compatibility feedback
 

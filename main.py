@@ -157,28 +157,15 @@ class Plugin:
                 ],
                 stdout=subprocess.PIPE, env=self._get_dbus_env(), text=True
             ).communicate()[0]
-            lines = result.splitlines()[1:]  # Skip the first "method" line
-            # Extract quoted strings or numbers
-            items = []
-            for line in lines:
-                matches = re.findall(r'"(.*?)"|\b([0-9][a-zA-Z0-9.]*)\b', line)
-                for m in matches:
-                    # m is a tuple, one of the groups will be non-empty
-                    value = m[0] if m[0] else m[1]
-                    items.append(value)
-            # Pair items into key|value, remove namespaces and quotes
             cleaned = []
-            skip_next = False
-            for i, val in enumerate(items):
-                if skip_next:
-                    skip_next = False
+            for entry in result.split("dict entry(")[1:]:
+                # dbus-send does not escape quotes: a string ends at its line end.
+                strings = re.findall(r'(?:string|object path) "(.*?)"[ \t]*$', entry, re.M | re.S)
+                if not strings:
                     continue
-                key = re.sub(r'^(xesam:|mpris:)', '', val)
-                if i + 1 < len(items):
-                    value = items[i + 1]
-                    # Merge consecutive quotes into a single separator
-                    cleaned.append(f"{key}|{value}")
-                    skip_next = True
+                key = re.sub(r'^(xesam:|mpris:)', '', strings[0])
+                values = strings[1:] or re.findall(r'(?:int\d+|double) (\S+)', entry)
+                cleaned.append(f"{key}|{', '.join(values)}".replace("\n", " "))
             result = "\n".join(cleaned)
         except Exception:
             result = "Unavailable"

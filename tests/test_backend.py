@@ -54,6 +54,19 @@ class BackendTests(unittest.TestCase):
         self.assertIn("org.freedesktop.DBus.Properties.Get", popen.call_args.args[0])
 
 
+    @patch.object(backend.subprocess, "Popen")
+    def test_metadata_keeps_all_artists_and_quoted_titles(self, popen):
+        def entry(key, value):
+            return f'      dict entry(\n         string "{key}"\n         variant             {value}\n      )\n'
+        popen.return_value.communicate.return_value = ("method return time=1.2\n   variant       array [\n"
+            + entry("mpris:trackid", 'object path "/track/1"')
+            + entry("mpris:length", "int64 210000000")
+            + entry("xesam:artist", 'array [\n               string "A"\n               string "B"\n            ]')
+            + entry("xesam:title", 'string "Say "Hello" | Live"')
+            + "   ]\n", None)
+        self.assertEqual(asyncio.run(self.plugin.get_meta_data()).splitlines(),
+            ["trackid|/track/1", "length|210000000", "artist|A, B", 'title|Say "Hello" | Live'])
+
     def test_disabled_lyrics_never_calls_provider(self):
         self.plugin.get_lyrics_enabled = AsyncMock(return_value=False)
         self.plugin._lyrics = Mock()
